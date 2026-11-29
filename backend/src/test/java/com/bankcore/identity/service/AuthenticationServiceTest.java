@@ -1,5 +1,6 @@
 package com.bankcore.identity.service;
 
+import com.bankcore.customer.service.CustomerProfileService;
 import com.bankcore.identity.domain.RefreshToken;
 import com.bankcore.identity.domain.Role;
 import com.bankcore.identity.domain.User;
@@ -39,6 +40,9 @@ class AuthenticationServiceTest {
     private RefreshTokenRepository refreshTokenRepository;
 
     @Mock
+    private CustomerProfileService customerProfileService;
+
+    @Mock
     private JwtService jwtService;
 
     private PasswordEncoder passwordEncoder;
@@ -50,6 +54,7 @@ class AuthenticationServiceTest {
         authenticationService = new AuthenticationService(
                 userRepository,
                 refreshTokenRepository,
+                customerProfileService,
                 passwordEncoder,
                 jwtService,
                 604800000L

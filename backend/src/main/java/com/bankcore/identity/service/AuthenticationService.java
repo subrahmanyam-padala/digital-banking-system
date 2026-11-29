@@ -1,5 +1,6 @@
 package com.bankcore.identity.service;
 
+import com.bankcore.customer.service.CustomerProfileService;
 import com.bankcore.identity.domain.RefreshToken;
 import com.bankcore.identity.domain.Role;
 import com.bankcore.identity.domain.User;
@@ -27,6 +28,7 @@ public class AuthenticationService {
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final CustomerProfileService customerProfileService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final long refreshTokenExpirationMs;
@@ -34,11 +36,13 @@ public class AuthenticationService {
     public AuthenticationService(
             UserRepository userRepository,
             RefreshTokenRepository refreshTokenRepository,
+            CustomerProfileService customerProfileService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             @Value("${app.jwt.refresh-token-expiration-ms}") long refreshTokenExpirationMs) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
+        this.customerProfileService = customerProfileService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.refreshTokenExpirationMs = refreshTokenExpirationMs;
@@ -60,6 +64,7 @@ public class AuthenticationService {
                 Role.CUSTOMER
         );
         User savedUser = userRepository.save(user);
+        customerProfileService.createProfileForUser(savedUser);
 
         return issueTokens(savedUser);
     }
