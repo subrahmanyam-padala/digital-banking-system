@@ -39,3 +39,6 @@ app:
     secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
     access-token-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
     refresh-token-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  transfer:
+    per-transfer-limit: ${TRANSFER_PER_LIMIT:10000.00}
+    daily-limit: ${TRANSFER_DAILY_LIMIT:25000.00}

@@ -1,6 +1,8 @@
 package com.bankcore.common.exception;
 
 import com.bankcore.beneficiary.exception.InvalidBeneficiaryException;
+import com.bankcore.transfer.exception.IdempotencyConflictException;
+import com.bankcore.transfer.exception.TransferValidationException;
 import com.bankcore.identity.exception.DuplicateEmailException;
 import com.bankcore.identity.exception.InvalidCredentialsException;
 import com.bankcore.identity.exception.InvalidTokenException;
@@ -35,10 +37,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(body);
     }
 
-    @ExceptionHandler(InvalidBeneficiaryException.class)
-    public ResponseEntity<ApiError> handleInvalidBeneficiary(InvalidBeneficiaryException ex) {
+    @ExceptionHandler({InvalidBeneficiaryException.class, TransferValidationException.class})
+    public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex) {
         return ResponseEntity.badRequest()
                 .body(new ApiError(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage()));
+    }
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<ApiError> handleIdempotencyConflict(IdempotencyConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ApiError(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
