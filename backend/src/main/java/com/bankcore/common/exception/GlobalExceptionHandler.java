@@ -1,5 +1,6 @@
 package com.bankcore.common.exception;
 
+import com.bankcore.beneficiary.exception.InvalidBeneficiaryException;
 import com.bankcore.identity.exception.DuplicateEmailException;
 import com.bankcore.identity.exception.InvalidCredentialsException;
 import com.bankcore.identity.exception.InvalidTokenException;
@@ -32,6 +33,12 @@ public class GlobalExceptionHandler {
                 fieldErrors
         );
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(InvalidBeneficiaryException.class)
+    public ResponseEntity<ApiError> handleInvalidBeneficiary(InvalidBeneficiaryException ex) {
+        return ResponseEntity.badRequest()
+                .body(new ApiError(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage()));
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
