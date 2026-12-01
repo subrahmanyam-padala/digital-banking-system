@@ -4,12 +4,14 @@ import com.bankcore.account.domain.Account;
 import com.bankcore.account.domain.AccountStatus;
 import com.bankcore.account.domain.AccountType;
 import com.bankcore.account.repository.AccountRepository;
+import com.bankcore.audit.service.AuditService;
 import com.bankcore.beneficiary.domain.Beneficiary;
 import com.bankcore.beneficiary.repository.BeneficiaryRepository;
 import com.bankcore.customer.domain.CustomerProfile;
 import com.bankcore.customer.repository.CustomerProfileRepository;
 import com.bankcore.identity.domain.Role;
 import com.bankcore.identity.domain.User;
+import com.bankcore.ledger.service.LedgerService;
 import com.bankcore.transfer.domain.Transfer;
 import com.bankcore.transfer.domain.TransferStatus;
 import com.bankcore.transfer.dto.TransferReceiptResponse;
@@ -42,6 +44,10 @@ class TransferServiceTest {
     private BeneficiaryRepository beneficiaryRepository;
     @Mock
     private CustomerProfileRepository customerProfileRepository;
+    @Mock
+    private LedgerService ledgerService;
+    @Mock
+    private AuditService auditService;
 
     private TransferService transferService;
 
@@ -57,6 +63,8 @@ class TransferServiceTest {
                 accountRepository,
                 beneficiaryRepository,
                 customerProfileRepository,
+                ledgerService,
+                auditService,
                 new BigDecimal("10000.00"),
                 new BigDecimal("25000.00")
         );

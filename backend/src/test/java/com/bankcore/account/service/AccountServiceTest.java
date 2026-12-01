@@ -8,10 +8,12 @@ import com.bankcore.account.dto.AccountResponse;
 import com.bankcore.account.dto.CreateAccountRequest;
 import com.bankcore.account.repository.AccountAuditLogRepository;
 import com.bankcore.account.repository.AccountRepository;
+import com.bankcore.audit.service.AuditService;
 import com.bankcore.customer.domain.CustomerProfile;
 import com.bankcore.customer.repository.CustomerProfileRepository;
 import com.bankcore.identity.domain.Role;
 import com.bankcore.identity.domain.User;
+import com.bankcore.ledger.service.LedgerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,6 +42,12 @@ class AccountServiceTest {
     @Mock
     private CustomerProfileRepository customerProfileRepository;
 
+    @Mock
+    private LedgerService ledgerService;
+
+    @Mock
+    private AuditService auditService;
+
     private AccountService accountService;
 
     @BeforeEach
@@ -47,7 +55,9 @@ class AccountServiceTest {
         accountService = new AccountService(
                 accountRepository,
                 accountAuditLogRepository,
-                customerProfileRepository
+                customerProfileRepository,
+                ledgerService,
+                auditService
         );
     }
 

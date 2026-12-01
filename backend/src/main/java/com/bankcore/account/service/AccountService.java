@@ -6,9 +6,12 @@ import com.bankcore.account.dto.AccountResponse;
 import com.bankcore.account.dto.CreateAccountRequest;
 import com.bankcore.account.repository.AccountAuditLogRepository;
 import com.bankcore.account.repository.AccountRepository;
+import com.bankcore.audit.domain.AuditOutcome;
+import com.bankcore.audit.service.AuditService;
 import com.bankcore.common.exception.ResourceNotFoundException;
 import com.bankcore.customer.domain.CustomerProfile;
 import com.bankcore.customer.repository.CustomerProfileRepository;
+import com.bankcore.ledger.service.LedgerService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,14 +29,20 @@ public class AccountService {
     private final AccountRepository accountRepository;
     private final AccountAuditLogRepository accountAuditLogRepository;
     private final CustomerProfileRepository customerProfileRepository;
+    private final LedgerService ledgerService;
+    private final AuditService auditService;
 
     public AccountService(
             AccountRepository accountRepository,
             AccountAuditLogRepository accountAuditLogRepository,
-            CustomerProfileRepository customerProfileRepository) {
+            CustomerProfileRepository customerProfileRepository,
+            LedgerService ledgerService,
+            AuditService auditService) {
         this.accountRepository = accountRepository;
         this.accountAuditLogRepository = accountAuditLogRepository;
         this.customerProfileRepository = customerProfileRepository;
+        this.ledgerService = ledgerService;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -64,6 +73,8 @@ public class AccountService {
                 "Simulated opening balance recorded at account creation"
         );
         accountAuditLogRepository.save(auditLog);
+        ledgerService.recordOpeningBalanceCredit(saved, openingBalance, saved.getCurrency());
+        auditService.record(authenticatedEmail, "CREATE_ACCOUNT", "Account", String.valueOf(saved.getId()), AuditOutcome.SUCCESS);
 
         return toResponse(saved);
     }

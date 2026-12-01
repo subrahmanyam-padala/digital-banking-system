@@ -3,12 +3,15 @@ package com.bankcore.transfer.service;
 import com.bankcore.account.domain.Account;
 import com.bankcore.account.domain.AccountStatus;
 import com.bankcore.account.repository.AccountRepository;
+import com.bankcore.audit.domain.AuditOutcome;
+import com.bankcore.audit.service.AuditService;
 import com.bankcore.beneficiary.domain.Beneficiary;
 import com.bankcore.beneficiary.domain.BeneficiaryStatus;
 import com.bankcore.beneficiary.repository.BeneficiaryRepository;
 import com.bankcore.common.exception.ResourceNotFoundException;
 import com.bankcore.customer.domain.CustomerProfile;
 import com.bankcore.customer.repository.CustomerProfileRepository;
+import com.bankcore.ledger.service.LedgerService;
 import com.bankcore.transfer.domain.Transfer;
 import com.bankcore.transfer.domain.TransferStatus;
 import com.bankcore.transfer.dto.TransferReceiptResponse;
@@ -39,6 +42,8 @@ public class TransferService {
     private final AccountRepository accountRepository;
     private final BeneficiaryRepository beneficiaryRepository;
     private final CustomerProfileRepository customerProfileRepository;
+    private final LedgerService ledgerService;
+    private final AuditService auditService;
     private final BigDecimal perTransferLimit;
     private final BigDecimal dailyLimit;
 
@@ -47,12 +52,16 @@ public class TransferService {
             AccountRepository accountRepository,
             BeneficiaryRepository beneficiaryRepository,
             CustomerProfileRepository customerProfileRepository,
+            LedgerService ledgerService,
+            AuditService auditService,
             @Value("${app.transfer.per-transfer-limit:10000.00}") BigDecimal perTransferLimit,
             @Value("${app.transfer.daily-limit:25000.00}") BigDecimal dailyLimit) {
         this.transferRepository = transferRepository;
         this.accountRepository = accountRepository;
         this.beneficiaryRepository = beneficiaryRepository;
         this.customerProfileRepository = customerProfileRepository;
+        this.ledgerService = ledgerService;
+        this.auditService = auditService;
         this.perTransferLimit = perTransferLimit;
         this.dailyLimit = dailyLimit;
     }
@@ -159,6 +168,21 @@ public class TransferService {
         );
 
         Transfer saved = transferRepository.save(transfer);
+        ledgerService.recordTransferEntries(
+                sourceAccount,
+                destinationAccount,
+                saved.getTransferReference(),
+                normalizedAmount,
+                saved.getCurrency(),
+                saved.getDescription()
+        );
+        auditService.record(
+                authenticatedEmail,
+                "EXECUTE_TRANSFER",
+                "Transfer",
+                saved.getTransferReference(),
+                AuditOutcome.SUCCESS
+        );
         return toReceipt(saved);
     }
 
