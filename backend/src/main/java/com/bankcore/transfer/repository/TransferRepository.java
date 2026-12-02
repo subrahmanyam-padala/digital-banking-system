@@ -23,4 +23,11 @@ public interface TransferRepository extends JpaRepository<Transfer, Long>, JpaSp
             @Param("accountId") Long accountId,
             @Param("status") TransferStatus status,
             @Param("since") Instant since);
+
+    long countByCustomerIdAndCreatedAtAfter(Long customerId, Instant since);
+
+    long countByStatus(TransferStatus status);
+
+    @Query("SELECT COALESCE(SUM(t.amount), 0) FROM Transfer t WHERE t.status = :status")
+    BigDecimal sumTotalAmountByStatus(@Param("status") TransferStatus status);
 }
