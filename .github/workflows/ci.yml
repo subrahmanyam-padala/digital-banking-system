@@ -19,8 +19,8 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
-      - name: Run Backend Tests
-        run: ./mvnw test
+      - name: Run Backend Tests (including Testcontainers)
+        run: mvn test -B
 
   frontend:
     runs-on: ubuntu-latest
@@ -34,7 +34,29 @@ jobs:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
-      - name: Install & Build Frontend
+      - name: Install, Type-Check & Build Frontend
         run: |
           npm ci
+          npx tsc -b
           npm run build
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy Vulnerability Scanner (Filesystem)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'CRITICAL,HIGH'
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Backend Docker Image
+        run: docker build -t bankcore-backend:ci ./backend
+      - name: Build Frontend Docker Image
+        run: docker build -t bankcore-frontend:ci ./frontend
