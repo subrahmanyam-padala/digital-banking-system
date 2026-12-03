@@ -101,4 +101,14 @@ class TransferControllerTest {
                         .content(body))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    @WithMockUser(username = "alice@example.com", roles = "CUSTOMER")
+    void createTransfer_malformedJson_returns400() throws Exception {
+        mockMvc.perform(post("/api/v1/transfers")
+                        .header("Idempotency-Key", "k-bad")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{invalid-json"))
+                .andExpect(status().isBadRequest());
+    }
 }

@@ -1,5 +1,6 @@
 package com.bankcore.identity.controller;
 
+import com.bankcore.common.exception.ResourceNotFoundException;
 import com.bankcore.identity.domain.User;
 import com.bankcore.identity.dto.UserProfileResponse;
 import com.bankcore.identity.repository.UserRepository;
@@ -25,7 +26,7 @@ public class UserController {
     @GetMapping("/users/me")
     public ResponseEntity<UserProfileResponse> getCurrentUser(Authentication authentication) {
         User user = userRepository.findByEmail(authentication.getName())
-                .orElseThrow();
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         return ResponseEntity.ok(new UserProfileResponse(
                 user.getId(),
                 user.getFullName(),
