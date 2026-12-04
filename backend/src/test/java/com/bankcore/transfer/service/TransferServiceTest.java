@@ -21,6 +21,7 @@ import com.bankcore.transfer.dto.TransferRequest;
 import com.bankcore.transfer.exception.IdempotencyConflictException;
 import com.bankcore.transfer.exception.TransferValidationException;
 import com.bankcore.transfer.repository.TransferRepository;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -73,6 +74,7 @@ class TransferServiceTest {
                 auditService,
                 riskService,
                 notificationService,
+                new SimpleMeterRegistry(),
                 new BigDecimal("10000.00"),
                 new BigDecimal("25000.00")
         );

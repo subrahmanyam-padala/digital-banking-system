@@ -21,6 +21,7 @@ import com.bankcore.transfer.dto.TransferRequest;
 import com.bankcore.transfer.exception.IdempotencyConflictException;
 import com.bankcore.transfer.exception.TransferValidationException;
 import com.bankcore.transfer.repository.TransferRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -48,6 +49,7 @@ public class TransferService {
     private final AuditService auditService;
     private final RiskService riskService;
     private final NotificationService notificationService;
+    private final MeterRegistry meterRegistry;
     private final BigDecimal perTransferLimit;
     private final BigDecimal dailyLimit;
 
@@ -60,6 +62,7 @@ public class TransferService {
             AuditService auditService,
             RiskService riskService,
             NotificationService notificationService,
+            MeterRegistry meterRegistry,
             @Value("${app.transfer.per-transfer-limit:10000.00}") BigDecimal perTransferLimit,
             @Value("${app.transfer.daily-limit:25000.00}") BigDecimal dailyLimit) {
         this.transferRepository = transferRepository;
@@ -70,6 +73,7 @@ public class TransferService {
         this.auditService = auditService;
         this.riskService = riskService;
         this.notificationService = notificationService;
+        this.meterRegistry = meterRegistry;
         this.perTransferLimit = perTransferLimit;
         this.dailyLimit = dailyLimit;
     }
@@ -198,6 +202,7 @@ public class TransferService {
                 normalizedAmount,
                 saved.getCurrency()
         );
+        meterRegistry.counter("bankcore.transfers.completed", "currency", saved.getCurrency()).increment();
         return toReceipt(saved);
     }
 
